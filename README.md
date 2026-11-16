@@ -4,6 +4,8 @@
 [![npm downloads](https://img.shields.io/npm/dm/@keslers/ktu.svg)](https://www.npmjs.com/package/@keslers/ktu)
 [![license](https://img.shields.io/npm/l/@keslers/ktu)](https://www.npmjs.com/package/@keslers/ktu)
 
+<img src="https://gitlab.com/keslers/ktu/-/raw/main/ktu.png" alt="KTU" width="200" />
+
 # @keslers/ktu — Keslers Terminal Utility
 
 A CLI tool for streamlining common development workflows.
