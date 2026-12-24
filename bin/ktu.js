@@ -21,6 +21,7 @@ const { registerNpm } = require("../commands/npm");
 const { registerMake } = require("../commands/make");
 const { registerUpdate } = require("../commands/update");
 const { registerWranglerPages } = require("../commands/wrangler");
+const { registerGitlab } = require("../commands/gitlab");
 
 const program = new Command();
 
@@ -44,6 +45,7 @@ registerNpm(program);
 registerMake(program);
 registerUpdate(program);
 registerWranglerPages(program);
+registerGitlab(program);
 
 program.parse(process.argv);
 

@@ -30,42 +30,61 @@ ktu --help
 
 ### Formatting
 
-| Command | Description |
-|---------|-------------|
-| `ktu pf` | Format all supported files with Prettier (`--write --ignore-unknown`) |
-| `ktu bf` | Format all supported files with Biome (VCS-aware, respects `.gitignore`) |
+| Command  | Description                                                                    |
+| -------- | ------------------------------------------------------------------------------ |
+| `ktu pf` | Format all supported files with Prettier (`--write --ignore-unknown`)          |
+| `ktu bf` | Format all supported files with Biome (VCS-aware, respects `.gitignore`)       |
 | `ktu bi` | Write a `biome.json` to the current directory (Tailwind CSS + organizeImports) |
 
 ### Git
 
-| Command | Description |
-|---------|-------------|
-| `ktu gco <branch>` | Smart checkout: fetch → checkout → pull |
-| `ktu gr <branch> <onto>` | Smart rebase: fetch → pull both branches → rebase `<branch>` onto `<onto>` |
-| `ktu go <branch>` | Git overlay: restore all files to match a branch without changing commits |
-| `ktu gu` | Undo last commit, keep changes staged (`reset --soft HEAD~1`) |
-| `ktu gn` | ⚠️ Nuke all uncommitted changes (`reset --hard` + `clean -fd`) |
-| `ktu gn <branch>` | ⚠️ Nuke all uncommitted changes, then smart checkout branch |
-| `ktu gf <n>` | Fixup last `n` commits into the one before them (non-interactive rebase) |
-| `ktu ga [branch]` | Analyze authorship on a branch (default `main`): line changes, or commits with `-c` |
+| Command                  | Description                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `ktu gco <branch>`       | Smart checkout: fetch → checkout → pull                                             |
+| `ktu gr <branch> <onto>` | Smart rebase: fetch → pull both branches → rebase `<branch>` onto `<onto>`          |
+| `ktu go <branch>`        | Git overlay: restore all files to match a branch without changing commits           |
+| `ktu gu`                 | Undo last commit, keep changes staged (`reset --soft HEAD~1`)                       |
+| `ktu gn`                 | ⚠️ Nuke all uncommitted changes (`reset --hard` + `clean -fd`)                      |
+| `ktu gn <branch>`        | ⚠️ Nuke all uncommitted changes, then smart checkout branch                         |
+| `ktu gf <n>`             | Fixup last `n` commits into the one before them (non-interactive rebase)            |
+| `ktu ga [branch]`        | Analyze authorship on a branch (default `main`): line changes, or commits with `-c` |
+
+### GitLab
+
+| Command              | Description                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ktu glm <mr-id>`    | Pull and save a GitLab MR's title, description, and comments via `glab` to `mr-<id>-comments.md` (excludes resolved threads by default)       |
+| `ktu gli <issue-id>` | Pull and save a GitLab issue's title, description, and comments via `glab` to `issue-<id>-comments.md` (excludes resolved threads by default) |
+
+`ktu glm` / `ktu gli` options:
+
+| Option                | Description                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `-a, --all`           | Include resolved threads as well                                                                          |
+| `--json`              | Save output as structured JSON (`mr-<id>-comments.json` / `issue-<id>-comments.json`) instead of Markdown |
+| `-s, --system`        | Include GitLab system activity notes                                                                      |
+| `-R, --repo <repo>`   | Target another repository (`OWNER/REPO`, `GROUP/NAMESPACE/REPO`, or URL)                                  |
+| `-o, --output <file>` | Custom output file path                                                                                   |
+
+> `ktu glm` and `ktu gli` require the `glab` CLI to be installed and authenticated (`glab auth login`).
 
 ### Wrangler — Pages (`ktu wp`)
 
-| Command | Description |
-|---------|-------------|
-| `ktu wp` | Build, deploy to Cloudflare Pages, then clean old deployments |
-| `ktu wp build` | Build the project (`tsc -b && vite build`) |
-| `ktu wp deploy` | Deploy `dist/` to Cloudflare Pages |
-| `ktu wp clean` | Delete deployments older than one month |
+| Command         | Description                                                   |
+| --------------- | ------------------------------------------------------------- |
+| `ktu wp`        | Build, deploy to Cloudflare Pages, then clean old deployments |
+| `ktu wp build`  | Build the project (`tsc -b && vite build`)                    |
+| `ktu wp deploy` | Deploy `dist/` to Cloudflare Pages                            |
+| `ktu wp clean`  | Delete deployments older than one month                       |
 
 `ktu ga` options:
 
-| Option | Description |
-|--------|-------------|
-| `-l, --lines` | Show lines added, deleted, and changed (default) |
-| `-c, --commits` | Show commit counts instead of lines (combine with `-l` for both) |
+| Option               | Description                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `-l, --lines`        | Show lines added, deleted, and changed (default)                                                    |
+| `-c, --commits`      | Show commit counts instead of lines (combine with `-l` for both)                                    |
 | `-s, --since <date>` | Only count commits after this date (default: `1 year ago`; any git date works, e.g. `3 months ago`) |
-| `-u, --until <date>` | Only count commits before this date |
+| `-u, --until <date>` | Only count commits before this date                                                                 |
 
 > Example: `ktu ga -c -s 2026-01-01 -u 2026-09-30`
 
@@ -73,20 +92,20 @@ ktu --help
 
 ### Testing
 
-| Command | Description |
-|---------|-------------|
+| Command    | Description                    |
+| ---------- | ------------------------------ |
 | `ktu nrit` | Run `npm run integration-test` |
-| `ktu nrut` | Run `npm run unit-test` |
-| `ktu mit` | Run `make integration-test` |
-| `ktu mut` | Run `make unit-test` |
+| `ktu nrut` | Run `npm run unit-test`        |
+| `ktu mit`  | Run `make integration-test`    |
+| `ktu mut`  | Run `make unit-test`           |
 
 ### Utilities
 
-| Command | Description |
-|---------|-------------|
-| `ktu spj` | Sort all `package.json` files in the current and child directories |
-| `ktu fpc` | Add a relative file path comment to the top of all JS/TS(X) files |
-| `ktu update` | Update ktu to the latest published version |
+| Command      | Description                                                        |
+| ------------ | ------------------------------------------------------------------ |
+| `ktu spj`    | Sort all `package.json` files in the current and child directories |
+| `ktu fpc`    | Add a relative file path comment to the top of all JS/TS(X) files  |
+| `ktu update` | Update ktu to the latest published version                         |
 
 ## Philosophy
 
