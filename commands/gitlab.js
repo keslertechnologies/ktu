@@ -66,33 +66,85 @@ function parseRepoTarget(repo) {
 	};
 }
 
-/** Parse paginated output from `glab api --paginate --output ndjson` (or JSON array). */
+/**
+ * Parse one or more top-level JSON arrays/objects concatenated together
+ * (e.g. single JSON array, concatenated arrays `[...][...]` from older `glab api --paginate`,
+ * pretty-printed arrays, or NDJSON).
+ */
 function parseApiList(raw) {
-	const trimmed = raw.trim();
+	const trimmed = String(raw ?? "").trim();
 	if (!trimmed) {
 		return [];
 	}
 
-	const lines = trimmed
-		.split(/\r?\n/)
-		.map((line) => line.trim())
-		.filter(Boolean);
-
 	try {
-		const items = [];
-		for (const line of lines) {
-			const parsed = JSON.parse(line);
-			if (Array.isArray(parsed)) {
-				items.push(...parsed);
-			} else {
-				items.push(parsed);
-			}
-		}
-		return items;
-	} catch {
 		const parsed = JSON.parse(trimmed);
 		return Array.isArray(parsed) ? parsed : [parsed];
+	} catch {
+		// Fall through to streaming parse for concatenated JSON values.
 	}
+
+	const items = [];
+	const len = trimmed.length;
+	let i = 0;
+
+	while (i < len) {
+		while (i < len && /\s/.test(trimmed[i])) {
+			i += 1;
+		}
+		if (i >= len) {
+			break;
+		}
+
+		const startChar = trimmed[i];
+		if (startChar !== "[" && startChar !== "{") {
+			throw new SyntaxError(`Unexpected token '${startChar}' at position ${i}`);
+		}
+
+		const start = i;
+		let depth = 0;
+		let inString = false;
+		let escaped = false;
+
+		for (; i < len; i += 1) {
+			const ch = trimmed[i];
+			if (inString) {
+				if (escaped) {
+					escaped = false;
+				} else if (ch === "\\") {
+					escaped = true;
+				} else if (ch === '"') {
+					inString = false;
+				}
+				continue;
+			}
+
+			if (ch === '"') {
+				inString = true;
+			} else if (ch === "[" || ch === "{") {
+				depth += 1;
+			} else if (ch === "]" || ch === "}") {
+				depth -= 1;
+				if (depth === 0) {
+					i += 1;
+					break;
+				}
+			}
+		}
+
+		if (depth !== 0 || inString) {
+			throw new SyntaxError("Unexpected end of JSON input");
+		}
+
+		const parsed = JSON.parse(trimmed.slice(start, i));
+		if (Array.isArray(parsed)) {
+			items.push(...parsed);
+		} else {
+			items.push(parsed);
+		}
+	}
+
+	return items;
 }
 
 function runGlabApi(endpoint, { hostname = null, paginate = false } = {}) {
@@ -101,7 +153,7 @@ function runGlabApi(endpoint, { hostname = null, paginate = false } = {}) {
 		args.push("--hostname", hostname);
 	}
 	if (paginate) {
-		args.push("--paginate", "--output", "ndjson");
+		args.push("--paginate");
 	}
 
 	try {
